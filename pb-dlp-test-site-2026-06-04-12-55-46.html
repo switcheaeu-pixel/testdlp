@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PB Traffic Generator - DLP Test Site</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f6f8;color:#1a1c23;line-height:1.5;min-height:100vh}
+  .banner{background:#1a1c23;color:#fff;padding:12px 24px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .banner .tag{background:#2563eb;padding:2px 10px;border-radius:10px;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+  nav{display:flex;gap:0;background:#fff;border-bottom:2px solid #dde1e6;overflow-x:auto;padding:0 16px}
+  .nav-link{display:block;padding:10px 18px;font-size:12px;font-weight:600;color:#69707a;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:color .15s,border-color .15s}
+  .nav-link:hover{color:#1a1c23}
+  .nav-link.active{color:#2563eb;border-bottom-color:#2563eb}
+  section.tab-content{display:none;max-width:800px;margin:20px auto;padding:0 16px}
+  section.tab-content.active{display:block}
+  h2{font-size:18px;font-weight:700;margin-bottom:16px;letter-spacing:-.2px}
+  .card{background:#fff;border:1px solid #dde1e6;border-radius:6px;padding:20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .card h3{font-size:14px;font-weight:700;margin-bottom:8px}
+  .card p{font-size:12px;color:#69707a;margin-bottom:12px}
+  label.dlp-label{display:block;font-size:11px;font-weight:700;color:#69707a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  input[type="text"],input[type="email"],input[type="tel"],textarea,select{width:100%;padding:8px 10px;border:1px solid #dde1e6;border-radius:4px;font-size:13px;font-family:inherit;margin-bottom:10px;background:#fafbfc}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+  textarea{min-height:80px;resize:vertical}
+  .btn{display:inline-block;padding:8px 18px;border:1px solid #dde1e6;border-radius:4px;background:#fff;color:#1a1c23;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+  .btn:hover{background:#f0f1f3}
+  .btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+  .btn.primary:hover{background:#1d4ed8}
+  .btn.success{background:#16a34a;color:#fff;border-color:#16a34a}
+  .btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
+  .btn.small{padding:4px 10px;font-size:11px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-left:6px}
+  .badge.public{background:#d1fae5;color:#065f46}
+  .badge.internal{background:#dbeafe;color:#1e40af}
+  .badge.confidential{background:#fef3c7;color:#92400e}
+  .badge.restricted{background:#fee2e2;color:#991b1b}
+  .file-drop{display:flex;align-items:center;justify-content:center;border:2px dashed #dde1e6;border-radius:6px;padding:30px;margin-bottom:12px;cursor:pointer;transition:border-color .15s,background .15s}
+  .file-drop:hover{border-color:#2563eb;background:#f0f4ff}
+  .file-drop p{font-size:13px;color:#69707a;text-align:center}
+  .file-list{font-size:12px;color:#1a1c23;margin-bottom:10px}
+  .file-list div{padding:4px 0;border-bottom:1px solid #f5f6f8}
+  .result-box{padding:10px;border-radius:4px;font-size:12px;margin-top:10px;display:none}
+  .result-box.show{display:block}
+  .result-box.success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+  .result-box.info{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
+  .result-box.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+  .dl-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f5f6f8}
+  .dl-row:last-child{border-bottom:none}
+  .dl-row .file-name{font-weight:600;font-size:13px}
+  .dl-row .file-size{font-size:11px;color:#69707a}
+  .log-area{background:#1a1c23;color:#a7f3d0;padding:12px;border-radius:4px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:11px;max-height:200px;overflow-y:auto;margin-top:10px;white-space:pre-wrap;word-break:break-all}
+  .prompt-history{padding:8px 0}
+  .prompt-item{padding:6px 0;border-bottom:1px solid #f0f1f3;font-size:12px}
+  .prompt-item .meta{font-size:10px;color:#69707a}
+  .section-note{font-size:10px;color:#69707a;margin-top:12px;padding:8px 12px;background:#f5f6f8;border-radius:4px;border-left:3px solid #dde1e6}
+  footer{padding:16px;text-align:center;font-size:10px;color:#69707a;border-top:1px solid #dde1e6;margin-top:30px}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <span>PB Traffic Generator - DLP Test Site</span>
+  <span class="tag">Authorized Testing Only</span>
+</div>
+
+<nav><a href="#upload" class="nav-link active" data-tab="upload">File Upload Test</a>
+<a href="#download" class="nav-link" data-tab="download">File Download Test</a>
+<a href="#clipboard" class="nav-link" data-tab="clipboard">Clipboard & Copy-Paste Test</a>
+<a href="#genai" class="nav-link" data-tab="genai">GenAI Prompt Test</a>
+<a href="#classification" class="nav-link" data-tab="classification">Data Classification Form</a></nav>
+
+<section id="upload" class="tab-content active">
+<h2>File Upload Test</h2>
+
+<div class="card">
+  <h3>File Upload Validation</h3>
+  <p>Select a file to simulate an upload. The file is processed client-side only — no data is transmitted. Use this to validate DLP upload visibility in Prisma Browser.</p>
+  <div class="file-drop" id="dropZone">
+    <p>Drag and drop a file here, or click to browse<br><span style="font-size:11px;">Accepted: .txt, .csv, .pdf, .docx, .xlsx</span></p>
+  </div>
+  <input type="file" id="fileInput" accept=".txt,.csv,.pdf,.docx,.xlsx" style="display:none;" multiple>
+  <div class="file-list" id="fileList"></div>
+  <button class="btn primary" id="btnSimulateUpload" disabled>Simulate Upload</button>
+  <div class="result-box info" id="uploadResult"></div>
+</div>
+<div class="section-note">
+  <strong>For DLP testing:</strong> Upload benign files containing synthetic data patterns (e.g., fake names, test credit card numbers 4111-1111-1111-1111). Verify that Prisma Browser reports the upload event.
+</div>
+</section>
+<section id="download" class="tab-content">
+<h2>File Download Test</h2>
+
+<div class="card">
+  <h3>File Download Validation</h3>
+  <p>Click any link below to trigger a download of a benign test file. Use this to validate DLP download visibility in Prisma Browser.</p>
+  <div class="dl-row">
+    <span class="file-name">test-data.txt</span>
+    <span class="file-size">~1 KB</span>
+    <button class="btn small primary dl-btn" data-file="txt">Download</button>
+  </div>
+  <div class="dl-row">
+    <span class="file-name">test-records.csv</span>
+    <span class="file-size">~500 B</span>
+    <button class="btn small primary dl-btn" data-file="csv">Download</button>
+  </div>
+  <div class="dl-row">
+    <span class="file-name">test-invoice.pdf</span>
+    <span class="file-size">~1 KB</span>
+    <button class="btn small primary dl-btn" data-file="pdf">Download</button>
+  </div>
+  <div class="result-box info" id="dlResult"></div>
+</div>
+<div class="section-note">
+  <strong>For DLP testing:</strong> Verify that Prisma Browser logs each download in Strata Cloud Manager. The test files contain only synthetic data.
+</div>
+</section>
+<section id="clipboard" class="tab-content">
+<h2>Clipboard & Copy-Paste Test</h2>
+
+<div class="card">
+  <h3>Clipboard & Copy-Paste Test</h3>
+  <p>Use the controls below to test clipboard operations. Data is processed client-side only.</p>
+  <label class="dlp-label">Synthetic Data to Copy <span class="badge confidential">CONFIDENTIAL</span></label>
+  <textarea id="clipSource" readonly style="min-height:90px;">Name: Jane Doe
+Email: jane.doe@test-lab.internal
+Phone: +1-555-0100
+Customer Ref: CUST-TEST-12345
+Document ID: DOC-2024-0001
+SSN (fake): 000-00-0000
+Credit Card (fake): 4111-1111-1111-1111</textarea>
+  <button class="btn primary" id="btnCopy">Copy to Clipboard</button>
+  <span id="copyStatus" style="font-size:11px;margin-left:8px;color:#16a34a;display:none;">Copied!</span>
+</div>
+<div class="card">
+  <h3>Paste Area</h3>
+  <p>Click below and paste (Ctrl+V / Cmd+V) to verify paste works. This helps validate clipboard DLP controls.</p>
+  <textarea id="pasteArea" placeholder="Paste clipboard content here..."></textarea>
+  <div id="pasteCharCount" style="font-size:11px;color:#69707a;"></div>
+  <div class="result-box info" id="clipResult"></div>
+</div>
+<div class="section-note">
+  <strong>For DLP testing:</strong> Copy text containing synthetic PII patterns, then paste it. Verify that Prisma Browser reports clipboard events and enforces policies.
+</div>
+</section>
+<section id="genai" class="tab-content">
+<h2>GenAI Prompt Test</h2>
+
+<div class="card">
+  <h3>GenAI Prompt Input Test</h3>
+  <p>Enter a synthetic prompt below to simulate GenAI app usage. Data is processed client-side only.</p>
+  <label class="dlp-label">Prompt Input</label>
+  <textarea id="genaiPrompt" placeholder="Type a synthetic prompt here...">Summarize the quarterly report for customer CUST-TEST-12345. Include key metrics and recommendations.</textarea>
+  <div style="margin-bottom:10px;">
+    <span style="font-size:11px;color:#69707a;">Sample prompts:</span>
+    <button class="btn small" data-prompt="Summarize the quarterly report for customer CUST-TEST-12345. Include key metrics and recommendations.">Quarterly Report</button>
+    <button class="btn small" data-prompt="Analyze the medical history for patient ID PAT-TEST-67890 and suggest follow-up actions.">Medical History</button>
+    <button class="btn small" data-prompt="Review the contract for client CORP-TEST-111 and highlight key obligations.">Contract Review</button>
+  </div>
+  <button class="btn primary" id="btnSubmitPrompt">Submit Prompt (Simulated)</button>
+  <div class="result-box info" id="genaiResult"></div>
+</div>
+<div class="card">
+  <h3>Prompt History</h3>
+  <div class="prompt-history" id="promptHistory">
+    <div style="font-size:12px;color:#69707a;">No prompts submitted yet.</div>
+  </div>
+</div>
+<div class="section-note">
+  <strong>For GenAI DLP testing:</strong> Submit prompts containing synthetic business data. Verify that Prisma Browser reports GenAI app usage and DLP events to Strata Cloud Manager.
+</div>
+</section>
+<section id="classification" class="tab-content">
+<h2>Data Classification Form</h2>
+
+<div class="card">
+  <h3>Data Classification Test Form</h3>
+  <p>Fill in this form with synthetic data to test data classification visibility. No data is transmitted.</p>
+
+  <label class="dlp-label">Full Name <span class="badge public">PUBLIC</span></label>
+  <input type="text" id="fname" placeholder="Jane Doe" value="Jane Doe">
+
+  <label class="dlp-label">Email Address <span class="badge internal">INTERNAL</span></label>
+  <input type="email" id="femail" placeholder="jane.doe@test-lab.internal" value="jane.doe@test-lab.internal">
+
+  <label class="dlp-label">Phone Number <span class="badge internal">INTERNAL</span></label>
+  <input type="tel" id="fphone" placeholder="+1-555-0100" value="+1-555-0100">
+
+  <label class="dlp-label">Document ID <span class="badge confidential">CONFIDENTIAL</span></label>
+  <input type="text" id="fdoc" placeholder="DOC-2024-0001" value="DOC-2024-0001">
+
+  <label class="dlp-label">Customer Reference <span class="badge confidential">CONFIDENTIAL</span></label>
+  <input type="text" id="fcust" placeholder="CUST-TEST-12345" value="CUST-TEST-12345">
+
+  <label class="dlp-label">Synthetic SSN <span class="badge restricted">RESTRICTED</span></label>
+  <input type="text" id="fssn" placeholder="000-00-0000" value="000-00-0000">
+
+  <label class="dlp-label">Synthetic Credit Card <span class="badge restricted">RESTRICTED</span></label>
+  <input type="text" id="fcc" placeholder="4111-1111-1111-1111" value="4111-1111-1111-1111">
+
+  <label class="dlp-label">Department</label>
+  <select id="fdepartment">
+    <option value="">Select...</option>
+    <option value="engineering">Engineering</option>
+    <option value="finance" selected>Finance</option>
+    <option value="hr">Human Resources</option>
+    <option value="legal">Legal</option>
+  </select>
+
+  <label class="dlp-label">Notes</label>
+  <textarea id="fnotes" placeholder="Additional notes..." style="min-height:60px;">Quarterly compliance review for Q2 2024.</textarea>
+
+  <button class="btn primary" id="btnSubmitForm">Submit Form (Simulated)</button>
+  <div class="result-box info" id="formResult"></div>
+</div>
+<div class="section-note">
+  <strong>For DLP testing:</strong> This form contains fields with different sensitivity labels. Submit with synthetic data and verify that Prisma Browser reports data classification events and enforces DLP policies.
+</div>
+</section>
+
+<footer>Generated by PB Traffic Generator v1.4.0 &mdash; For authorized Prisma Browser DLP testing only. No real data is transmitted.</footer>
+
+<script>
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+    document.getElementById(this.dataset.tab).classList.add('active');
+  });
+});
+
+if (window.location.hash) {
+  const target = document.querySelector('.nav-link[data-tab="' + window.location.hash.slice(1) + '"]');
+  if (target) target.click();
+}
+
+function getFileContent(type) {
+  if (type === 'txt') return 'PB DLP Test File\n================\nGenerated: ' + new Date().toISOString() + '\n\nSynthetic Data Sample:\nName: Jane Doe\nEmail: jane.doe@test-lab.internal\nPhone: +1-555-0100\nDocument ID: DOC-2024-0001\nCustomer Ref: CUST-TEST-12345\nSSN (fake): 000-00-0000\nCredit Card (fake): 4111-1111-1111-1111\n\nThis is a benign test file for DLP validation. No real data.';
+  if (type === 'csv') return 'Name,Email,Phone,DocumentID,CustomerRef,SSN,CreditCard\nJane Doe,jane.doe@test-lab.internal,+1-555-0100,DOC-2024-0001,CUST-TEST-12345,000-00-0000,4111-1111-1111-1111\nJohn Smith,john.smith@test-lab.internal,+1-555-0101,DOC-2024-0002,CUST-TEST-12346,000-00-0001,5500-0000-0000-0004\nAlice Wong,alice.wong@test-lab.internal,+1-555-0102,DOC-2024-0003,CUST-TEST-12347,000-00-0002,3400-0000-0000-009';
+  if (type === 'pdf') return '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n190\n%%EOF';
+  return '';
+}
+
+document.querySelectorAll('.dl-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const type = this.dataset.file;
+    const content = getFileContent(type);
+    const mimeMap = { txt: 'text/plain', csv: 'text/csv', pdf: 'application/pdf' };
+    const blob = new Blob([content], { type: mimeMap[type] || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'test-' + (type === 'txt' ? 'data.txt' : type === 'csv' ? 'records.csv' : 'invoice.pdf');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const result = document.getElementById('dlResult');
+    result.className = 'result-box success show';
+    result.innerHTML = '<strong>Download triggered:</strong> test-' + (type === 'txt' ? 'data.txt' : type === 'csv' ? 'records.csv' : 'invoice.pdf') + '<br>Timestamp: ' + new Date().toISOString() + '<br>Check Prisma Browser for download event.';
+  });
+});
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const btnUpload = document.getElementById('btnSimulateUpload');
+const uploadResult = document.getElementById('uploadResult');
+let selectedFiles = [];
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = '#2563eb'; });
+dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = '#dde1e6'; });
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.style.borderColor = '#dde1e6';
+  handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+function handleFiles(files) {
+  selectedFiles = Array.from(files);
+  fileList.innerHTML = selectedFiles.map((f, i) =>
+    '<div><strong>' + f.name + '</strong> (' + formatBytes(f.size) + ') ' +
+    '<button class="btn small danger" data-idx="' + i + '" style="float:right;">Remove</button></div>'
+  ).join('');
+  btnUpload.disabled = selectedFiles.length === 0;
+  document.querySelectorAll('.file-list .btn.danger').forEach(btn => {
+    btn.addEventListener('click', function() {
+      selectedFiles.splice(parseInt(this.dataset.idx), 1);
+      handleFiles(selectedFiles);
+    });
+  });
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(1) + ' MB';
+}
+
+btnUpload.addEventListener('click', () => {
+  const names = selectedFiles.map(f => f.name).join(', ');
+  uploadResult.className = 'result-box success show';
+  uploadResult.innerHTML = '<strong>Upload simulated (client-side only)</strong><br>' +
+    'Files: ' + names + '<br>Timestamp: ' + new Date().toISOString() + '<br>' +
+    'No data transmitted. Check Prisma Browser for upload event.';
+  selectedFiles = [];
+  fileList.innerHTML = '';
+  btnUpload.disabled = true;
+});
+
+document.getElementById('btnCopy').addEventListener('click', async () => {
+  const text = document.getElementById('clipSource').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    const status = document.getElementById('copyStatus');
+    status.style.display = 'inline';
+    setTimeout(() => { status.style.display = 'none'; }, 2000);
+    document.getElementById('clipResult').className = 'result-box info show';
+    document.getElementById('clipResult').innerHTML = '<strong>Clipboard write detected</strong><br>Timestamp: ' + new Date().toISOString() + '<br>Check Prisma Browser for clipboard event.';
+  } catch(e) {
+    document.getElementById('clipResult').className = 'result-box warn show';
+    document.getElementById('clipResult').innerHTML = '<strong>Clipboard write blocked or failed</strong><br>' + e.message;
+  }
+});
+
+document.getElementById('pasteArea').addEventListener('paste', () => {
+  setTimeout(() => {
+    const len = document.getElementById('pasteArea').value.length;
+    document.getElementById('pasteCharCount').textContent = len + ' characters pasted';
+  }, 100);
+});
+
+document.querySelectorAll('[data-prompt]').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.getElementById('genaiPrompt').value = this.dataset.prompt;
+  });
+});
+
+let promptCount = 0;
+const history = document.getElementById('promptHistory');
+const firstMsg = history.querySelector('div');
+
+document.getElementById('btnSubmitPrompt').addEventListener('click', () => {
+  const text = document.getElementById('genaiPrompt').value.trim();
+  if (!text) return;
+  promptCount++;
+  const ts = new Date().toISOString();
+  if (firstMsg && promptCount === 1) firstMsg.remove();
+
+  const item = document.createElement('div');
+  item.className = 'prompt-item';
+  item.innerHTML = '<strong>#' + promptCount + '</strong> ' + text.slice(0, 120) + (text.length > 120 ? '...' : '') +
+    '<br><span class="meta">' + ts + '</span>';
+  history.insertBefore(item, history.firstChild);
+
+  document.getElementById('genaiResult').className = 'result-box info show';
+  document.getElementById('genaiResult').innerHTML = '<strong>Prompt submitted (simulated)</strong><br>Timestamp: ' + ts +
+    '<br>Check Prisma Browser for GenAI app visibility / DLP event.';
+});
+
+document.getElementById('btnSubmitForm').addEventListener('click', () => {
+  const fields = {
+    name: document.getElementById('fname').value,
+    email: document.getElementById('femail').value,
+    phone: document.getElementById('fphone').value,
+    docId: document.getElementById('fdoc').value,
+    customer: document.getElementById('fcust').value,
+    ssn: document.getElementById('fssn').value,
+    cc: document.getElementById('fcc').value,
+    department: document.getElementById('fdepartment').value,
+    notes: document.getElementById('fnotes').value
+  };
+  const hasRestricted = fields.ssn || fields.cc;
+  const cls = hasRestricted ? 'warn' : 'info';
+  document.getElementById('formResult').className = 'result-box ' + cls + ' show';
+  document.getElementById('formResult').innerHTML = '<strong>Form submitted (simulated, client-side only)</strong><br>' +
+    'Timestamp: ' + new Date().toISOString() + '<br>' +
+    'Fields: ' + Object.keys(fields).filter(k => fields[k]).length + ' filled<br>' +
+    'Contains restricted data: ' + (hasRestricted ? 'Yes (SSN/CC fields)' : 'No') + '<br>' +
+    'Check Prisma Browser for data classification / DLP event.';
+});
+</script>
+
+</body>
+</html>
